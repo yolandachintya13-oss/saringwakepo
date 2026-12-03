@@ -1,0 +1,1433 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SARING SEBELUM SHARING — Sadar Informasi, Cerdas, dan Bijak</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ice: {
+                            50: '#F4F9FF',
+                            100: '#E6F2FF',
+                            200: '#CBE4FF',
+                        },
+                        azure: {
+                            500: '#0095E8',
+                            600: '#0084D4',
+                            700: '#0068A8',
+                        },
+                        marine: {
+                            800: '#0F4C75',
+                            900: '#0A3656',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #DCEEFF;
+            background-image: radial-gradient(#93C5FD 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        /* Animasi perpindahan halaman buku */
+        .page-transition {
+            animation: pageFadeSlide 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pageFadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Animasi gerak teks saat elemen ciri hoaks dipencet (Slide 2) */
+        @keyframes textSpringPop {
+            0% { transform: scale(1) translateX(0); }
+            30% { transform: scale(1.04) translateX(6px); }
+            60% { transform: scale(0.99) translateX(-2px); }
+            100% { transform: scale(1) translateX(0); }
+        }
+        .animate-text-pop {
+            animation: textSpringPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animasi tombol CTA Mulai Baca di Cover */
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float-cta {
+            animation: floatPulse 2.6s ease-in-out infinite;
+        }
+
+        /* Custom scrollbar */
+        .guide-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .guide-scroll::-webkit-scrollbar-track {
+            background: #F0F7FF;
+        }
+        .guide-scroll::-webkit-scrollbar-thumb {
+            background: #93C5FD;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center justify-center sm:py-4 selection:bg-azure-600 selection:text-white">
+
+    <!-- E-Guidebook Mobile-First Vertical Shell (Max 540px on Desktop, Full on Mobile) -->
+    <div class="w-full max-w-[540px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-ice-50 sm:rounded-[32px] shadow-2xl shadow-sky-900/20 border-0 sm:border sm:border-sky-200 flex flex-col overflow-hidden relative">
+
+        <!-- Decorative Geometric Corner Accents (Mirroring User's Canva Cover) -->
+        <div class="pointer-events-none absolute top-0 left-0 w-6 h-28 bg-azure-600 rounded-br-2xl z-10 opacity-90"></div>
+        <div class="pointer-events-none absolute top-0 left-0 w-28 h-5 bg-azure-600 rounded-br-2xl z-10 opacity-90"></div>
+        <div class="pointer-events-none absolute top-32 left-1.5 w-2 h-20 bg-sky-400 rounded-full z-10 opacity-80"></div>
+
+        <!-- Top Sticky Book Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sky-100 pl-8 pr-4 h-14 flex items-center justify-between shrink-0">
+            <button onclick="goToSlide(0)" class="flex items-center gap-2 text-left focus:outline-none group">
+                <div class="w-8 h-8 rounded-xl bg-azure-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-sm tracking-tight text-marine-900 block leading-none">SARING</span>
+                    <span class="text-[10px] font-medium text-sky-700 block">Saring Sebelum Sharing</span>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <span id="page-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-ice-100 text-azure-700 border border-sky-200">
+                    Hal 1 / 6
+                </span>
+                <button onclick="toggleTocDrawer()" class="p-2 rounded-xl bg-ice-100 hover:bg-sky-200/70 text-marine-900 transition-colors" aria-label="Buka Daftar Isi" title="Daftar Isi">
+                    <i data-lucide="list" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Reading Progress Bar -->
+        <div class="w-full h-1.5 bg-sky-100 shrink-0 z-30">
+            <div id="reading-progress" class="h-full bg-gradient-to-r from-azure-500 to-teal-500 transition-all duration-300" style="width: 16.66%"></div>
+        </div>
+
+        <!-- Main Slide Content Area -->
+        <main id="slide-viewport" class="flex-1 overflow-y-auto guide-scroll relative z-20">
+            <!-- Slide content rendered dynamically -->
+        </main>
+
+        <!-- Bottom Book Navigation Bar -->
+        <footer class="bg-white border-t border-sky-100 px-4 py-3 flex items-center justify-between gap-2 shrink-0 z-30">
+            <button id="btn-prev" onclick="prevSlide()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm border border-sky-200 bg-ice-50 text-marine-900 hover:bg-sky-100 disabled:opacity-35 disabled:pointer-events-none transition-all">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Kembali</span>
+            </button>
+
+            <!-- Pagination Dots -->
+            <div id="pagination-dots" class="flex items-center gap-1.5">
+                <!-- Rendered by JS -->
+            </div>
+
+            <button id="btn-next" onclick="nextSlide()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm bg-azure-600 hover:bg-azure-700 text-white shadow-md shadow-azure-600/20 transition-all">
+                <span id="btn-next-label">Lanjut</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+        </footer>
+
+        <!-- Table of Contents Drawer Modal -->
+        <div id="toc-drawer" class="hidden absolute inset-0 z-50 bg-marine-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl border border-sky-100 page-transition">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-5 h-5 text-azure-600"></i>
+                        <h3 class="font-display font-bold text-base text-marine-900">Daftar Isi Panduan SARING</h3>
+                    </div>
+                    <button onclick="toggleTocDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="toc-list" class="space-y-2">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Toast Notification (No alert()) -->
+        <div id="toast-box" class="pointer-events-none absolute bottom-16 left-4 right-4 z-50 flex justify-center opacity-0 translate-y-4 transition-all duration-300">
+            <div class="bg-marine-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 border border-sky-700">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span id="toast-text">Tersalin!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // STATE & DATA CONFIGURATION
+        // =========================================================
+        let currentSlide = 0;
+
+        const slidesInfo = [
+            { index: 0, title: "Cover: SARING Sebelum Sharing", subtitle: "Halaman Sampul" },
+            { index: 1, title: "Kenali Hoax", subtitle: "Ciri & Perbedaan Informasi" },
+            { index: 2, title: "Belajar Verifikasi Informasi", subtitle: "Langkah & Cek Mandiri" },
+            { index: 3, title: "Simulasi Cek Fakta", subtitle: "5 Kasus Fakta vs Penipuan" },
+            { index: 4, title: "Panduan Menggunakan WAKEPO", subtitle: "Video Tutorial & Simulasi Chat" },
+            { index: 5, title: "Tentang SARING", subtitle: "Komunikasi Publik & Tim Penyusun" }
+        ];
+
+        // Cover image state (defaults to 'cover.png' in same folder, falls back gracefully to built-in Canva-style cover)
+        let customCoverSrc = "cover.png";
+        let useFallbackCover = false;
+
+        // Slide 2 State: Interactive Hoax Signs & Information Types
+        let selectedHoaxSign = 0;
+        let lastClickedSign = -1;
+        let activeInfoCategory = "misinformasi";
+
+        const hoaxSignsData = [
+            {
+                title: "Judul Provokatif & Sensasional",
+                icon: "megaphone",
+                tag: "Pancingan Emosi",
+                desc: "Menggunakan huruf kapital semua, tanda seru bertumpuk (!!), dan kata-kata heboh seperti 'VIRALKAN!', 'GEGER!', atau 'AWAS BAHAYA!' untuk memicu kepanikan agar pembaca langsung membagikan tanpa berpikir panjang.",
+                example: "Contoh: “AWAS!! JANGAN KELUAR RUMAH BESOK, ADA RAZIA BESAR-BESARAN SERENTAK!!”"
+            },
+            {
+                title: "Sumber & Pengirim Tidak Jelas",
+                icon: "user-x",
+                tag: "Anonim / Katanya",
+                desc: "Tidak mencantumkan nama instansi resmi, penulis berita, maupun tautan ke situs web terpercaya (seperti .go.id atau media terverifikasi Dewan Pers). Biasanya diawali kalimat 'Info dari grup sebelah' atau 'Katanya orang dalam'.",
+                example: "Contoh: “Info valid dari teman yang kerja di dinas, katanya besok libur nasional mendadak.”"
+            },
+            {
+                title: "Manipulasi Foto, Video, atau Konteks Lama",
+                icon: "image-off",
+                tag: "Daur Ulang Konten",
+                desc: "Mengambil foto/video bencana, kerumunan, atau peristiwa tahun-tahun sebelumnya maupun dari daerah/negara lain, lalu diberi narasi baru seolah-olah baru saja terjadi di Kabupaten Sumedang.",
+                example: "Contoh: Foto banjir tahun 2020 disebar ulang hari ini dengan keterangan lokasi jalan utama Sumedang."
+            },
+            {
+                title: "Desakan 'Sebarkan Sekarang Juga!'",
+                icon: "share-2",
+                tag: "Pesan Berantai",
+                desc: "Terdapat perintah memaksa untuk meneruskan pesan ke banyak grup atau kontak WhatsApp, sering kali disertai janji hadiah palsu atau ancaman kesialan jika pesan diabaikan.",
+                example: "Contoh: “Kirimkan ke 10 grup WA sekarang juga untuk mendapatkan bantuan kuota/dana tunai!”"
+            }
+        ];
+
+        const infoComparisonData = {
+            misinformasi: {
+                title: "Misinformasi",
+                badge: "Salah Tanpa Niat Jahat",
+                color: "amber",
+                definition: "Informasi yang keliru atau tidak akurat, tetapi disebarkan oleh seseorang yang mengira informasi tersebut benar dan bermaksud membantu orang lain.",
+                example: "Contoh: Seseorang meneruskan jadwal pelayanan publik yang ternyata jadwal tahun lalu karena tidak mengecek tanggal terbitnya."
+            },
+            disinformasi: {
+                title: "Disinformasi",
+                badge: "Sengaja Palsu & Menipu",
+                color: "rose",
+                definition: "Informasi bohong yang sengaja diciptakan, direkayasa, dan disebarkan untuk menipu, mencuri data pribadi, atau memanipulasi opini masyarakat.",
+                example: "Contoh: Mengirim file aplikasi berbahaya (.apk) berkedok undangan pernikahan atau link bansos palsu untuk membobol rekening."
+            },
+            malinformasi: {
+                title: "Malinformasi",
+                badge: "Fakta yang Dipelintir",
+                color: "indigo",
+                definition: "Informasi yang sebenarnya berdasarkan fakta atau kejadian nyata, tetapi dipotong atau digunakan di luar konteks aslinya untuk merugikan pihak tertentu.",
+                example: "Contoh: Memotong sebagian pernyataan pejabat dalam video rapat sehingga maknanya berubah dan memicu salah paham warga."
+            }
+        };
+
+        // Slide 3 State: Interactive Self-Check Checklist
+        let selfChecklist = [false, false, false, false, false];
+        const selfChecklistItems = [
+            "Saya sudah membaca isi berita secara utuh, bukan hanya terpancing judul yang heboh.",
+            "Saya sudah mengecek sumber dan situs webnya, memastikan berasal dari media atau instansi resmi.",
+            "Saya sudah memeriksa tanggal terbit berita agar tidak menyebarkan informasi lama yang didaur ulang.",
+            "Saya sudah menelusuri keaslian foto atau video agar tidak terkecoh gambar editan atau kejadian lain.",
+            "Saya sudah membandingkan informasi ini melalui kanal resmi atau WAKEPO sebelum membagikannya."
+        ];
+
+        // Slide 4 State: 5 Interactive Fact-Check Cases (No Google Form)
+        const factCheckCases = [
+            {
+                id: 1,
+                type: "Pesan Berantai WhatsApp",
+                label: "Diteruskan berkali-kali",
+                message: "“INFO PENTING!! Mulai besok pemadaman listrik serentak di seluruh wilayah Sumedang selama 3 hari penuh karena perbaikan gardu induk. Sebarkan ke semua grup sekarang juga sebelum terlambat!!”",
+                attachment: null,
+                answer: "HOAKS",
+                redFlag: "Tanda seru berlebihan, desakan 'Sebarkan sekarang juga!', dan tidak ada keterangan resmi dari PLN UP3 Sumedang."
+            },
+            {
+                id: 2,
+                type: "Informasi Layanan Publik",
+                label: "Kanal Resmi Pemkab Sumedang",
+                message: "“Wargi Sumedang dapat mengakses informasi layanan publik, pengaduan PJU, layanan darurat, hingga menu Verif Berita Hoax secara resmi melalui layanan WhatsApp WAKEPO Pemerintah Kabupaten Sumedang.”",
+                attachment: null,
+                answer: "FAKTA",
+                redFlag: "Informasi sesuai dengan fitur resmi yang tersedia di kanal WAKEPO Pemerintah Kabupaten Sumedang."
+            },
+            {
+                id: 3,
+                type: "Pesan Hadiah & Bansos",
+                label: "Nomor Tidak Dikenal",
+                message: "“Selamat! Anda terdaftar sebagai penerima Bantuan Tunai Rp 2.500.000 hari ini. Segera klik bit.ly/daftar-bansos-cepat dan masukkan nomor NIK serta PIN ATM untuk proses pencairan.”",
+                attachment: null,
+                answer: "HOAKS",
+                redFlag: "Modus Phishing! Instansi pemerintah tidak pernah meminta PIN ATM maupun menggunakan tautan acak non-.go.id."
+            },
+            {
+                id: 4,
+                type: "Modus Undangan Digital",
+                label: "Nomor Tidak Dikenal",
+                message: "“Assalamualaikum Wr. Wb. Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu untuk hadir di acara pernikahan kami. Silakan buka file undangan resmi di bawah ini untuk melihat lokasi & waktu acara.”",
+                attachment: {
+                    kind: "apk",
+                    fileName: "Undangan_Pernikahan_Resmi.pdf.apk",
+                    fileSize: "4,8 MB • Aplikasi Android"
+                },
+                answer: "HOAKS",
+                redFlag: "Penipuan File APK! Perhatikan akhiran nama file '.pdf.apk'. Jika diklik, aplikasi berbahaya akan terpasang dan mencuri kode OTP perbankan."
+            },
+            {
+                id: 5,
+                type: "Modus Kurir Paket & Link Palsu",
+                label: "Nomor Tidak Dikenal",
+                message: "“Halo Kak, paket atas nama Kakak tertahan di gudang sortir karena alamat kurang lengkap. Silakan konfirmasi ulang alamat pengiriman melalui tautan resmi di bawah ini sebelum paket dikembalikan:”",
+                attachment: {
+                    kind: "link",
+                    domain: "http://cek-resi-paket-id.xyz/konfirmasi",
+                    title: "Cek Status Resi & Konfirmasi Alamat",
+                    desc: "Klik untuk memperbarui data pengiriman paket Anda sekarang."
+                },
+                answer: "HOAKS",
+                redFlag: "Penipuan Link Phishing! Ekspedisi resmi tidak memakai domain '.xyz' untuk meminta data pribadi atau biaya tambahan lewat chat pribadi."
+            }
+        ];
+        let caseAnswers = {}; // { 1: 'HOAKS', ... }
+
+        // Slide 5 State: Video Tutorial & Authentic WAKEPO Chat Simulator
+        let videoSrc = "video-tutorial.mp4";
+        let videoError = false;
+        let showVideoUrlInput = false;
+        let customEmbedVideoUrl = "";
+        let wakepoChatStep = 0; // 0: initial, 1: sent sampurasun, 2: clicked Menu Utama, 3: selected Pengaduan, 4: selected Verif Berita Hoax
+
+        // =========================================================
+        // UTILITY FUNCTIONS
+        // =========================================================
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            text.textContent = message;
+            box.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function toggleTocDrawer() {
+            const drawer = document.getElementById('toc-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function handleCoverUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                customCoverSrc = URL.createObjectURL(file);
+                useFallbackCover = false;
+                showToast("Gambar cover berhasil dimuat!");
+                renderSlide();
+            }
+        }
+
+        function handleVideoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                videoSrc = URL.createObjectURL(file);
+                videoError = false;
+                customEmbedVideoUrl = "";
+                showToast("Video tutorial siap diputar!");
+                renderSlide();
+            }
+        }
+
+        function parseVideoEmbed(url) {
+            if (!url) return "";
+            url = url.trim();
+            const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+            if (ytMatch && ytMatch[1]) return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+            return url;
+        }
+
+        function applyVideoLink() {
+            const input = document.getElementById('video-link-field');
+            if (input && input.value.trim()) {
+                customEmbedVideoUrl = parseVideoEmbed(input.value.trim());
+                showToast("Tautan video tutorial berhasil dipasang!");
+                renderSlide();
+            } else {
+                showToast("Masukkan link YouTube atau Google Drive terlebih dahulu.");
+            }
+        }
+
+        function copyGuideSummary() {
+            const textToCopy = "SARING SEBELUM SHARING — Sadar Informasi, Cerdas, dan Bijak. Panduan Literasi Digital & Penggunaan Layanan WAKEPO Kabupaten Sumedang (Proyek PJBL Mata Kuliah Komunikasi Publik).";
+            const tempInput = document.createElement("textarea");
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("Deskripsi panduan SARING berhasil disalin!");
+        }
+
+        // =========================================================
+        // SLIDE RENDERERS (1 TO 6)
+        // =========================================================
+
+        function renderSlide1() {
+            return `
+                <div class="page-transition min-h-full flex flex-col justify-between px-6 pt-5 pb-6 relative">
+                    ${!useFallbackCover ? `
+                        <!-- User's Custom Canva Cover Image (cover.png) -->
+                        <div class="flex-1 flex flex-col items-center justify-center">
+                            <div class="w-full rounded-3xl overflow-hidden shadow-lg border border-sky-200 bg-white relative">
+                                <img 
+                                    src="${customCoverSrc}" 
+                                    alt="Cover SARING Sebelum Sharing" 
+                                    class="w-full h-auto object-contain block"
+                                    onerror="useFallbackCover = true; renderSlide();"
+                                />
+                            </div>
+                        </div>
+                    ` : `
+                        <!-- Built-in High-Craft Cover Matching User's Canva Aesthetic -->
+                        <div class="flex-1 flex flex-col items-center justify-between text-center py-2 space-y-4">
+                            <!-- Title Header -->
+                            <div class="space-y-1.5 pt-2">
+                                <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-marine-800 leading-tight">
+                                    SARING SEBELUM<br>SHARING
+                                </h1>
+                                <p class="font-display font-bold text-base sm:text-lg text-marine-900">
+                                    Sadar informasi, cerdas, dan bijak.
+                                </p>
+                            </div>
+
+                            <!-- Vector Illustration Mirroring User's Canva Cover -->
+                            <div class="w-full max-w-[300px] mx-auto my-1">
+                                <svg viewBox="0 0 360 220" class="w-full h-auto drop-shadow-xs" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Top Fact-Check Notebook & Magnifying Glass -->
+                                    <rect x="142" y="10" width="76" height="48" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                                    <line x1="180" y1="10" x2="180" y2="58" stroke="#334155" stroke-width="2"/>
+                                    <circle cx="161" cy="34" r="9" fill="#F59E0B"/>
+                                    <path d="M157 34L160 37L166 31" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="198" cy="33" r="11" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+                                    <line x1="206" y1="41" x2="215" y2="50" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>
+
+                                    <!-- Left Floating News Phone Icon -->
+                                    <g transform="rotate(-18 65 65)">
+                                        <rect x="45" y="42" width="40" height="62" rx="7" fill="#1E293B"/>
+                                        <rect x="49" y="48" width="32" height="48" rx="4" fill="#FFFFFF"/>
+                                        <rect x="52" y="51" width="26" height="8" rx="2" fill="#EF4444"/>
+                                        <line x1="53" y1="65" x2="75" y2="65" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="53" y1="72" x2="72" y2="72" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="53" y1="79" x2="68" y2="79" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Right Floating Blue Verification Shield -->
+                                    <g transform="rotate(12 295 68)">
+                                        <path d="M295 44L316 52V68C316 81 307 91 295 95C283 91 274 81 274 68V52L295 44Z" fill="#0084D4" stroke="#0369A1" stroke-width="2.5"/>
+                                        <path d="M287 69L293 75L304 63" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </g>
+
+                                    <!-- Question Marks -->
+                                    <text x="112" y="96" fill="#1E293B" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" transform="rotate(-15 112 96)">?</text>
+                                    <text x="236" y="106" fill="#1E293B" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="20" transform="rotate(15 236 106)">?</text>
+
+                                    <!-- Left Character (Green Sweater) -->
+                                    <path d="M102 215C102 175 118 152 145 152C172 152 184 175 184 215H102Z" fill="#74B49B" stroke="#1E293B" stroke-width="2.5"/>
+                                    <circle cx="144" cy="122" r="21" fill="#FDBA8C" stroke="#1E293B" stroke-width="2.5"/>
+                                    <path d="M123 118C123 102 135 94 150 96C162 98 167 108 165 118C156 110 135 110 123 118Z" fill="#B4654A" stroke="#1E293B" stroke-width="2"/>
+                                    <!-- Smartphone in hand -->
+                                    <rect x="76" y="160" width="14" height="26" rx="3" transform="rotate(-22 76 160)" fill="#334155"/>
+
+                                    <!-- Right Character (White Top, Auburn Hair) -->
+                                    <path d="M178 215C178 175 194 154 220 154C246 154 260 175 260 215H178Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                                    <path d="M196 124C196 104 210 96 224 98C238 100 246 114 244 148H194C192 136 196 124 196 124Z" fill="#E07A5F" stroke="#1E293B" stroke-width="2"/>
+                                    <circle cx="218" cy="124" r="19" fill="#FDBA8C" stroke="#1E293B" stroke-width="2.5"/>
+                                    <!-- Smartphone in hand -->
+                                    <rect x="266" y="162" width="14" height="26" rx="3" transform="rotate(20 266 162)" fill="#334155"/>
+                                </svg>
+                            </div>
+
+                            <!-- Copywriting Matching User's Canva Cover -->
+                            <div class="space-y-2.5 max-w-md mx-auto">
+                                <div class="inline-block px-3.5 py-1 rounded-full bg-azure-600/10 border border-azure-600/25 text-marine-900 font-display font-extrabold text-xs sm:text-sm">
+                                    Sebelum Sebar, Yuk Periksa!
+                                </div>
+
+                                <p class="text-xs sm:text-sm font-semibold text-marine-900 leading-relaxed">
+                                    Melalui SARING, mari belajar mengenali informasi hoaks, memahami cara memverifikasi berita, dan memanfaatkan layanan verifikasi hoaks melalui kanal WhatsApp KEPO (WA KEPO).
+                                </p>
+
+                                <p class="text-xs sm:text-sm font-bold text-azure-700 leading-snug">
+                                    Yuk, jadi masyarakat yang lebih cerdas dan bijak dalam bermedia digital!
+                                </p>
+                            </div>
+                        </div>
+                    `}
+
+                    <!-- Floating Interactive Start Reading CTA Button -->
+                    <div class="pt-4 space-y-2.5 text-center relative z-20">
+                        <button onclick="nextSlide()" class="animate-float-cta w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-azure-600 to-marine-800 hover:from-marine-800 hover:to-azure-600 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-azure-600/30 flex items-center justify-center gap-2 transition-all">
+                            <span>Mulai Baca Panduan</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- Optional Helper to Preview User's Local Canva Image File -->
+                        <div class="flex items-center justify-center gap-3 text-[11px] text-slate-500">
+                            <label class="cursor-pointer hover:text-azure-700 underline flex items-center gap-1">
+                                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                <span>Pasang File Cover Canva (.png/.jpg)</span>
+                                <input type="file" accept="image/*" onchange="handleCoverUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Bottom-Right Geometric Corner Frame Accent -->
+                    <div class="pointer-events-none absolute bottom-0 right-0 w-28 h-5 bg-azure-600 rounded-tl-2xl opacity-90"></div>
+                    <div class="pointer-events-none absolute bottom-0 right-0 w-6 h-20 bg-azure-600 rounded-tl-2xl opacity-90"></div>
+                </div>
+            `;
+        }
+
+        function renderSlide2() {
+            const activeTab = infoComparisonData[activeInfoCategory];
+
+            return `
+                <div class="page-transition px-5 py-6 space-y-5">
+                    <!-- Section Header -->
+                    <div class="space-y-1 pl-2">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                            Bagian 1 • Literasi Informasi
+                        </span>
+                        <h2 class="font-display font-extrabold text-2xl text-marine-900">
+                            Kenali Hoax
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            Ketuk setiap ciri hoaks di bawah ini untuk melihat penjelasan dan contohnya:
+                        </p>
+                    </div>
+
+                    <!-- Interactive Tappable Hoax Signs (With Spring Text Motion) -->
+                    <div class="space-y-2.5">
+                        ${hoaxSignsData.map((item, idx) => {
+                            const isSelected = selectedHoaxSign === idx;
+                            const isJustClicked = lastClickedSign === idx;
+                            return `
+                                <div 
+                                    onclick="selectHoaxSign(${idx})"
+                                    class="cursor-pointer rounded-2xl border transition-all duration-200 ${isSelected ? 'bg-white border-azure-500 shadow-md shadow-sky-200/60 p-4' : 'bg-white/80 hover:bg-white border-sky-200/80 p-3.5'}"
+                                >
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-xl ${isSelected ? 'bg-azure-600 text-white' : 'bg-ice-100 text-azure-700'} flex items-center justify-center shrink-0 transition-colors">
+                                                <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="${isJustClicked ? 'animate-text-pop' : ''}">
+                                                <span class="text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-azure-600' : 'text-slate-400'} block">
+                                                    Ciri #${idx + 1} • ${item.tag}
+                                                </span>
+                                                <h3 class="font-display font-bold text-sm sm:text-base ${isSelected ? 'text-marine-900' : 'text-slate-700'}">
+                                                    ${item.title}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                        <i data-lucide="${isSelected ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                    </div>
+
+                                    ${isSelected ? `
+                                        <div class="mt-3 pt-3 border-t border-sky-100 space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                            <p>${item.desc}</p>
+                                            <div class="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200/80 text-rose-800 text-xs font-medium italic">
+                                                ${item.example}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Interactive Comparison: Perbedaan Informasi -->
+                    <div class="rounded-3xl bg-marine-900 text-white p-5 space-y-4 shadow-lg">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-sky-300"></i>
+                                <span>Perbedaan Jenis Gangguan Informasi</span>
+                            </h3>
+                            <p class="text-[11px] text-sky-200 mt-0.5">
+                                Ketuk tab di bawah untuk membedakan ketiganya:
+                            </p>
+                        </div>
+
+                        <!-- Segmented Tab Buttons -->
+                        <div class="grid grid-cols-3 gap-1.5 bg-marine-800 p-1 rounded-xl border border-sky-800">
+                            <button onclick="setInfoCategory('misinformasi')" class="py-2 px-2 rounded-lg text-xs font-bold transition-all ${activeInfoCategory === 'misinformasi' ? 'bg-amber-500 text-slate-950 shadow' : 'text-sky-100 hover:bg-white/10'}">
+                                Misinformasi
+                            </button>
+                            <button onclick="setInfoCategory('disinformasi')" class="py-2 px-2 rounded-lg text-xs font-bold transition-all ${activeInfoCategory === 'disinformasi' ? 'bg-rose-500 text-white shadow' : 'text-sky-100 hover:bg-white/10'}">
+                                Disinformasi
+                            </button>
+                            <button onclick="setInfoCategory('malinformasi')" class="py-2 px-2 rounded-lg text-xs font-bold transition-all ${activeInfoCategory === 'malinformasi' ? 'bg-sky-400 text-slate-950 shadow' : 'text-sky-100 hover:bg-white/10'}">
+                                Malinformasi
+                            </button>
+                        </div>
+
+                        <!-- Active Tab Content -->
+                        <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-display font-extrabold text-base text-sky-300">${activeTab.title}</h4>
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                                    ${activeTab.badge}
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+                                ${activeTab.definition}
+                            </p>
+                            <div class="p-2.5 rounded-xl bg-black/25 border border-white/10 text-xs text-sky-200">
+                                ${activeTab.example}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSlide3() {
+            const verificationSteps = [
+                { title: "Baca Utuh, Jangan Judulnya Saja", desc: "Pastikan isi berita selaras dengan judul agar tidak terjebak clickbait." },
+                { title: "Cek Kredibilitas Sumber & Situs", desc: "Utamakan situs resmi pemerintah (.go.id) atau media terverifikasi Dewan Pers." },
+                { title: "Periksa Tanggal Terbit Berita", desc: "Waspadai berita tahun lama yang disebar ulang seolah baru terjadi hari ini." },
+                { title: "Telusuri Keaslian Foto & Video", desc: "Gunakan Google Lens / Reverse Image Search untuk mengecek konteks asli gambar." },
+                { title: "Konfirmasi ke Kanal Resmi / WAKEPO", desc: "Pastikan kebenaran informasi lewat layanan resmi WAKEPO Pemkab Sumedang." }
+            ];
+
+            const tickedCount = selfChecklist.filter(Boolean).length;
+            let readinessStatus = {
+                text: "Tahan dulu! Centang poin pengecekan di atas sebelum menyebarkan pesan.",
+                badgeClass: "bg-slate-200 text-slate-700",
+                cardClass: "bg-slate-50 border-slate-200 text-slate-700"
+            };
+            if (tickedCount >= 1 && tickedCount <= 2) {
+                readinessStatus = {
+                    text: "Baru mulai mengecek. Lanjutkan verifikasi sisa poin lainnya ya!",
+                    badgeClass: "bg-amber-500 text-white",
+                    cardClass: "bg-amber-50 border-amber-200 text-amber-900"
+                };
+            } else if (tickedCount >= 3 && tickedCount <= 4) {
+                readinessStatus = {
+                    text: "Hampir siap! Pastikan kelima langkah cek fakta sudah terpenuhi.",
+                    badgeClass: "bg-azure-600 text-white",
+                    cardClass: "bg-sky-50 border-sky-200 text-marine-900"
+                };
+            } else if (tickedCount === 5) {
+                readinessStatus = {
+                    text: "🎉 Mantap! Informasi sudah terverifikasi dan siap dibagikan secara bijak.",
+                    badgeClass: "bg-emerald-600 text-white",
+                    cardClass: "bg-emerald-50 border-emerald-300 text-emerald-900"
+                };
+            }
+
+            return `
+                <div class="page-transition px-5 py-6 space-y-5">
+                    <!-- Section Header -->
+                    <div class="space-y-1 pl-2">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-sky-100 text-azure-700">
+                            Bagian 2 • Langkah Praktis
+                        </span>
+                        <h2 class="font-display font-extrabold text-2xl text-marine-900">
+                            Belajar Verifikasi Informasi
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            Terapkan 5 langkah dasar cek fakta berikut sebelum mempercayai sebuah kabar:
+                        </p>
+                    </div>
+
+                    <!-- 5 Concise Steps -->
+                    <div class="space-y-2">
+                        ${verificationSteps.map((step, i) => `
+                            <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-sky-100 shadow-2xs">
+                                <span class="w-6 h-6 rounded-lg bg-azure-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${i + 1}
+                                </span>
+                                <div>
+                                    <h3 class="font-display font-bold text-xs sm:text-sm text-marine-900">${step.title}</h3>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${step.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Interactive Self-Check Checklist ("Bagaimana Kamu Mengecek Informasi") -->
+                    <div class="rounded-3xl bg-white border-2 border-azure-500/30 p-5 shadow-md space-y-3.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-azure-600 block">
+                                    Evaluasi Diri Sebelum Share
+                                </span>
+                                <h3 class="font-display font-extrabold text-base text-marine-900">
+                                    Sudahkah Kamu Mengecek Ini Sebelum Membagikan Informasi?
+                                </h3>
+                            </div>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full shrink-0 ${readinessStatus.badgeClass}">
+                                ${tickedCount}/5
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-500">
+                            Centang daftar pernyataan di bawah sesuai kebiasaan pengecekan yang sudah kamu lakukan:
+                        </p>
+
+                        <div class="space-y-2">
+                            ${selfChecklistItems.map((itemText, idx) => `
+                                <label class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${selfChecklist[idx] ? 'bg-emerald-50/70 border-emerald-300' : 'bg-ice-50/70 hover:bg-ice-100/70 border-sky-200/80'}">
+                                    <input 
+                                        type="checkbox" 
+                                        ${selfChecklist[idx] ? 'checked' : ''} 
+                                        onchange="toggleSelfChecklist(${idx})"
+                                        class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-sky-300 shrink-0"
+                                    />
+                                    <span class="text-xs font-medium leading-relaxed ${selfChecklist[idx] ? 'text-emerald-950' : 'text-slate-700'}">
+                                        ${itemText}
+                                    </span>
+                                </label>
+                            `).join('')}
+                        </div>
+
+                        <!-- Dynamic Readiness Meter -->
+                        <div class="p-3 rounded-2xl border text-xs font-semibold transition-all ${readinessStatus.cardClass}">
+                            ${readinessStatus.text}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSlide4() {
+            const answeredCount = Object.keys(caseAnswers).length;
+            let correctCount = 0;
+            factCheckCases.forEach(c => {
+                if (caseAnswers[c.id] === c.answer) correctCount++;
+            });
+
+            return `
+                <div class="page-transition px-5 py-6 space-y-5">
+                    <!-- Section Header -->
+                    <div class="flex items-start justify-between gap-2 pl-2">
+                        <div class="space-y-1">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                                Bagian 3 • Uji Ketelitian
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl text-marine-900">
+                                Simulasi Cek Fakta
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Analisis 5 contoh pesan berikut. Tentukan mana yang <strong>FAKTA</strong> dan mana yang <strong>HOAKS / PENIPUAN</strong>:
+                            </p>
+                        </div>
+                        ${answeredCount > 0 ? `
+                            <div class="bg-marine-900 text-white px-3 py-2 rounded-2xl text-center shrink-0 shadow">
+                                <span class="text-[10px] text-sky-300 font-bold block uppercase">Skor</span>
+                                <span class="font-display font-extrabold text-base">${correctCount}/${factCheckCases.length}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- 5 Interactive Case Cards -->
+                    <div class="space-y-4">
+                        ${factCheckCases.map(item => {
+                            const userChoice = caseAnswers[item.id];
+                            const isCorrect = userChoice === item.answer;
+
+                            return `
+                                <div class="rounded-3xl border ${userChoice ? (isCorrect ? 'border-emerald-300 bg-emerald-50/30' : 'border-rose-300 bg-rose-50/30') : 'border-sky-200 bg-white'} p-4 shadow-sm space-y-3">
+                                    <!-- Case Top Bar -->
+                                    <div class="flex items-center justify-between text-[11px] font-semibold">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-ice-100 text-azure-700 font-bold">
+                                            Kasus #${item.id} • ${item.type}
+                                        </span>
+                                        <span class="text-slate-400 truncate max-w-[140px]">${item.label}</span>
+                                    </div>
+
+                                    <!-- WhatsApp Style Message Bubble -->
+                                    <div class="bg-[#E7FFDB] border border-emerald-200/80 rounded-2xl rounded-tl-none p-3.5 space-y-2.5 shadow-2xs">
+                                        ${item.attachment && item.attachment.kind === 'apk' ? `
+                                            <!-- Visual Mockup: Fake PDF.APK Wedding Invitation -->
+                                            <div class="bg-white/95 rounded-xl p-2.5 border border-slate-200 flex items-center gap-3">
+                                                <div class="w-10 h-11 rounded-lg bg-rose-600 text-white flex flex-col items-center justify-center shrink-0 font-display font-extrabold text-[10px] shadow-xs">
+                                                    <i data-lucide="file-warning" class="w-4 h-4 mb-0.5"></i>
+                                                    <span>PDF</span>
+                                                </div>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="font-bold text-xs text-slate-800 truncate">
+                                                        ${item.attachment.fileName}
+                                                    </div>
+                                                    <div class="text-[10px] text-slate-500">
+                                                        ${item.attachment.fileSize}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ` : ''}
+
+                                        ${item.attachment && item.attachment.kind === 'link' ? `
+                                            <!-- Visual Mockup: Phishing Link Preview Card -->
+                                            <div class="bg-white/95 rounded-xl overflow-hidden border border-slate-200">
+                                                <div class="bg-sky-900 text-white px-3 py-2 flex items-center gap-2">
+                                                    <i data-lucide="package-search" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                                                    <span class="font-bold text-[11px] truncate">${item.attachment.title}</span>
+                                                </div>
+                                                <div class="p-2.5 space-y-1">
+                                                    <p class="text-[11px] text-slate-600">${item.attachment.desc}</p>
+                                                    <div class="text-[11px] font-mono text-sky-700 underline truncate">
+                                                        ${item.attachment.domain}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ` : ''}
+
+                                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                            ${item.message}
+                                        </p>
+                                    </div>
+
+                                    <!-- Decision Buttons or Feedback Result -->
+                                    ${!userChoice ? `
+                                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                            <button onclick="submitCaseAnswer(${item.id}, 'FAKTA')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 font-display font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                                <span>FAKTA</span>
+                                            </button>
+                                            <button onclick="submitCaseAnswer(${item.id}, 'HOAKS')" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-display font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+                                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                                <span>HOAKS</span>
+                                            </button>
+                                        </div>
+                                    ` : `
+                                        <div class="p-3 rounded-2xl ${isCorrect ? 'bg-emerald-100/80 text-emerald-950 border border-emerald-300' : 'bg-rose-100/80 text-rose-950 border border-rose-300'} space-y-1">
+                                            <div class="flex items-center gap-1.5 font-display font-extrabold text-xs">
+                                                <i data-lucide="${isCorrect ? 'badge-check' : 'alert-octagon'}" class="w-4 h-4 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}"></i>
+                                                <span>${isCorrect ? 'Jawaban Tepat!' : 'Kurang Tepat!'} Status: ${item.answer}</span>
+                                            </div>
+                                            <p class="text-xs leading-relaxed opacity-90">
+                                                ${item.redFlag}
+                                            </p>
+                                        </div>
+                                    `}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Final Score Banner when all 5 cases are answered -->
+                    ${answeredCount === factCheckCases.length ? `
+                        <div class="rounded-3xl bg-marine-900 text-white p-5 text-center space-y-3 shadow-lg">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                <span>Simulasi Selesai!</span>
+                            </div>
+                            <h3 class="font-display font-extrabold text-xl">
+                                Skor Akhir Kamu: ${correctCount} dari ${factCheckCases.length} Kasus
+                            </h3>
+                            <p class="text-xs text-sky-200 max-w-sm mx-auto leading-relaxed">
+                                ${correctCount >= 4 ? 'Luar biasa! Kamu sudah sangat jeli mengenali modus hoaks, file .apk palsu, dan link phishing.' : 'Tetap waspada! Periksa selalu ekstensi file (.apk) dan domain tautan sebelum mengklik pesan dari nomor asing.'}
+                            </p>
+                            <button onclick="resetFactCases()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors">
+                                Ulangi Simulasi
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderSlide5() {
+            const wakepoSteps = [
+                {
+                    num: "1",
+                    title: "Simpan Nomor Resmi WAKEPO",
+                    desc: "Simpan nomor resmi Pemerintah Kabupaten Sumedang: 0811-2220-2220 (pastikan terdapat tanda centang biru terverifikasi)."
+                },
+                {
+                    num: "2",
+                    title: "Kirim Sapaan Pembuka: “sampurasun”",
+                    desc: "Buka ruang obrolan WhatsApp WAKEPO lalu ketik dan kirim pesan “sampurasun” untuk memulai layanan otomatis."
+                },
+                {
+                    num: "3",
+                    title: "Klik “Menu Utama” → “Pilih menu”",
+                    desc: "Setelah muncul pesan sambutan “Sampurasun Wargi Sumedang 🙏”, klik tombol Menu Utama lalu ketuk Pilih menu (tersedia Profil Sumedang, Layanan Publik, Explore Sumedang, Berita Sumedang, Edukasi, dan Pengaduan)."
+                },
+                {
+                    num: "4",
+                    title: "Pilih “Pengaduan” → “Verif Berita Hoax”",
+                    desc: "Pilih kategori Pengaduan, ketuk Pilih menu pada PENGADUAN KABUPATEN SUMEDANG, lalu pilih Verif Berita Hoax."
+                },
+                {
+                    num: "5",
+                    title: "Cek Bukti via Chatbot Mafindo",
+                    desc: "Klik link Chatbot Mafindo (wa.me/6285921600500) atau portal rujukan (turnbackhoax.id, cekfakta.com, komin.fo/inihoaks) yang ditampilkan untuk mengirim bukti pesan/foto dan melihat hasil cek fakta."
+                }
+            ];
+
+            return `
+                <div class="page-transition px-5 py-6 space-y-5">
+                    <!-- Section Header -->
+                    <div class="space-y-1 pl-2">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            Bagian 4 • Layanan Resmi Pemkab Sumedang
+                        </span>
+                        <h2 class="font-display font-extrabold text-2xl text-marine-900">
+                            Panduan Menggunakan WAKEPO
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            <strong>WAKEPO</strong> (WhatsApp Kebutuhan Informasi dan Pelayanan Online) memudahkan wargi Sumedang mengakses layanan publik dan memverifikasi berita hoaks.
+                        </p>
+                    </div>
+
+                    <!-- VIDEO TUTORIAL PLAYER CARD -->
+                    <div class="rounded-3xl bg-marine-900 text-white p-4 sm:p-5 space-y-3 shadow-lg">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                    <i data-lucide="play-circle" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm sm:text-base text-white">Video Tutorial WAKEPO</h3>
+                                    <p class="text-[11px] text-sky-200">Panduan lengkap cek berita hoaks lewat WAKEPO</p>
+                                </div>
+                            </div>
+                            <button onclick="toggleVideoLinkInput()" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sky-200 font-semibold transition-colors">
+                                ${showVideoUrlInput ? 'Tutup Link' : 'Ganti Link'}
+                            </button>
+                        </div>
+
+                        ${showVideoUrlInput ? `
+                            <div class="flex gap-2 bg-marine-800 p-2 rounded-xl border border-sky-700">
+                                <input 
+                                    type="url" 
+                                    id="video-link-field" 
+                                    placeholder="Tempel link YouTube / Google Drive video..." 
+                                    class="flex-1 text-xs px-3 py-1.5 rounded-lg bg-marine-900 text-white border border-sky-700 focus:outline-none"
+                                />
+                                <button onclick="applyVideoLink()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">
+                                    Pasang
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        ${customEmbedVideoUrl ? `
+                            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-sky-800">
+                                <iframe src="${customEmbedVideoUrl}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        ` : `
+                            ${!videoError ? `
+                                <div class="rounded-2xl overflow-hidden bg-black border border-sky-800">
+                                    <video 
+                                        src="${videoSrc}" 
+                                        controls 
+                                        playsinline 
+                                        preload="metadata"
+                                        class="w-full max-h-[340px] mx-auto block"
+                                        onerror="videoError = true; renderSlide();"
+                                    ></video>
+                                </div>
+                            ` : `
+                                <div class="rounded-2xl border-2 border-dashed border-sky-700 bg-marine-800/60 p-5 text-center space-y-2.5">
+                                    <div class="w-11 h-11 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center mx-auto">
+                                        <i data-lucide="video" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <h4 class="font-display font-bold text-sm text-white">Pemutar Video Tutorial Siap</h4>
+                                        <p class="text-[11px] text-sky-200 leading-relaxed">
+                                            Taruh file video dengan nama <code class="bg-black/30 px-1.5 py-0.5 rounded text-emerald-300">video-tutorial.mp4</code> di folder yang sama, atau pilih file video langsung dari perangkatmu:
+                                        </p>
+                                    </div>
+                                    <label class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs cursor-pointer transition-colors">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span>Pilih File Video Tutorial (.mp4 / .mov)</span>
+                                        <input type="file" accept="video/*" onchange="handleVideoUpload(event)" class="hidden">
+                                    </label>
+                                </div>
+                            `}
+                        `}
+                    </div>
+
+                    <!-- 5 AUTHENTIC STEPS -->
+                    <div class="space-y-2.5">
+                        <h3 class="font-display font-bold text-base text-marine-900 flex items-center gap-2">
+                            <i data-lucide="list-checks" class="w-4 h-4 text-azure-600"></i>
+                            <span>Alur Penggunaan WAKEPO (Verifikasi Hoaks)</span>
+                        </h3>
+                        ${wakepoSteps.map(s => `
+                            <div class="p-3.5 rounded-2xl bg-white border border-sky-100 flex items-start gap-3 shadow-2xs">
+                                <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${s.num}
+                                </span>
+                                <div>
+                                    <h4 class="font-display font-bold text-xs sm:text-sm text-marine-900">${s.title}</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${s.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- INTERACTIVE WHATSAPP WAKEPO SIMULATOR -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-base text-marine-900 flex items-center gap-2">
+                                <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Simulasi Interaktif Chat WAKEPO</span>
+                            </h3>
+                            <button onclick="resetWakepoSim()" class="text-xs font-bold text-azure-600 hover:underline">
+                                Reset Chat
+                            </button>
+                        </div>
+
+                        <div class="rounded-3xl border border-slate-300 overflow-hidden shadow-md bg-[#EFEAE2] flex flex-col">
+                            <!-- WhatsApp Official Header -->
+                            <div class="bg-[#075E54] text-white px-4 py-3 flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-full bg-white text-emerald-800 font-display font-extrabold text-xs flex items-center justify-center shrink-0 border border-emerald-300">
+                                    SMD
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-xs sm:text-sm flex items-center gap-1 truncate">
+                                        <span class="truncate">Pemerintah Kabupaten Sumedang</span>
+                                        <i data-lucide="badge-check" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                                    </div>
+                                    <div class="text-[10px] text-emerald-200">WAKEPO • 0811-2220-2220</div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Stream -->
+                            <div class="p-3.5 space-y-2.5 max-h-[340px] overflow-y-auto text-xs">
+                                <div class="text-center">
+                                    <span class="bg-white/90 text-slate-600 text-[10px] px-3 py-1 rounded-full shadow-2xs">
+                                        Coba klik tombol aksi di bawah sesuai alur WAKEPO
+                                    </span>
+                                </div>
+
+                                ${wakepoChatStep >= 1 ? `
+                                    <!-- Step 1: User sends sampurasun -->
+                                    <div class="flex justify-end">
+                                        <div class="bg-[#DCF8C6] text-slate-800 px-3 py-2 rounded-2xl rounded-tr-none shadow-2xs font-medium">
+                                            sampurasun
+                                        </div>
+                                    </div>
+                                    <!-- Bot Welcome Reply -->
+                                    <div class="flex justify-start">
+                                        <div class="bg-white text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-2xs space-y-2">
+                                            <p class="font-bold text-slate-900">Sampurasun Wargi Sumedang 🙏,</p>
+                                            <p class="leading-relaxed text-slate-700">
+                                                Selamat datang di layanan <strong>WAKEPO</strong> (Whatsapp Kebutuhan Informasi dan Pelayanan Online). Semoga layanan ini bisa mempermudah wargi Sumedang untuk mengakses semua informasi dan pelayanan publik yang ada di Kabupaten Sumedang.
+                                            </p>
+                                            <div class="pt-1.5 border-t border-slate-100 text-center font-bold text-[#008069]">
+                                                ↩ Menu Utama
+                                            </div>
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                                ${wakepoChatStep >= 2 ? `
+                                    <!-- Step 2: User clicks Menu Utama -->
+                                    <div class="flex justify-end">
+                                        <div class="bg-[#DCF8C6] text-slate-800 px-3 py-2 rounded-2xl rounded-tr-none shadow-2xs font-medium">
+                                            Menu Utama
+                                        </div>
+                                    </div>
+                                    <!-- Bot Main Menu Prompt -->
+                                    <div class="flex justify-start">
+                                        <div class="bg-white text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-2xs space-y-1.5">
+                                            <p class="font-bold">SAMPURASUN WARGI SUMEDANG 🙏</p>
+                                            <p class="text-slate-600">Silahkan Pilih Menu:</p>
+                                            <div class="pt-1 border-t border-slate-100 text-center font-bold text-[#008069]">
+                                                ☰ Pilih menu (6 Kategori)
+                                            </div>
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                                ${wakepoChatStep >= 3 ? `
+                                    <!-- Step 3: User selects Pengaduan -->
+                                    <div class="flex justify-end">
+                                        <div class="bg-[#DCF8C6] text-slate-800 px-3 py-2 rounded-2xl rounded-tr-none shadow-2xs font-medium">
+                                            Pengaduan
+                                        </div>
+                                    </div>
+                                    <!-- Bot Pengaduan Submenu Prompt -->
+                                    <div class="flex justify-start">
+                                        <div class="bg-white text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-2xs space-y-1.5">
+                                            <p class="font-bold">PENGADUAN KABUPATEN SUMEDANG</p>
+                                            <p class="text-slate-600">Silahkan Pilih Menu:</p>
+                                            <div class="pt-1 border-t border-slate-100 text-center font-bold text-[#008069]">
+                                                ☰ Pilih menu (Layanan Darurat, Verif Berita Hoax, PJU, Pengaduan)
+                                            </div>
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                                ${wakepoChatStep >= 4 ? `
+                                    <!-- Step 4: User selects Verif Berita Hoax -->
+                                    <div class="flex justify-end">
+                                        <div class="bg-[#DCF8C6] text-slate-800 px-3 py-2 rounded-2xl rounded-tr-none shadow-2xs font-medium">
+                                            Verif Berita Hoax
+                                        </div>
+                                    </div>
+                                    <!-- Bot Verifikasi Berita Hoax Official Response -->
+                                    <div class="flex justify-start">
+                                        <div class="bg-white text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[94%] shadow-2xs space-y-2 leading-relaxed">
+                                            <p class="font-bold text-slate-900">Verifikasi Berita Hoax</p>
+                                            <p class="text-slate-700">
+                                                Banyak cara yang dapat kita lakukan untuk cek hoaks:
+                                            </p>
+                                            <ul class="space-y-1 text-[11px] text-slate-700">
+                                                <li>💬 Kirim pesan WA ke <strong>Chatbot Mafindo</strong>: <span class="text-sky-600 underline">wa.me/6285921600500</span></li>
+                                                <li>🌐 Cek di situs: <span class="text-sky-600 underline">turnbackhoax.id</span></li>
+                                                <li>🌐 Cek di situs: <span class="text-sky-600 underline">cekfakta.com</span></li>
+                                                <li>🌐 Laporan hoaks Kominfo: <span class="text-sky-600 underline">komin.fo/inihoaks</span></li>
+                                                <li>🌐 Cek hoaks kesehatan: <span class="text-sky-600 underline">s.id/infovaksin</span></li>
+                                            </ul>
+                                            <div class="pt-1.5 border-t border-slate-100 grid grid-cols-3 text-center text-[11px] font-bold text-[#008069]">
+                                                <span>↩ Kembali</span>
+                                                <span>↩ Menu Utama</span>
+                                                <span>↩ Selesai</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- Interactive Simulator Controls -->
+                            <div class="bg-white p-3 border-t border-slate-200">
+                                ${wakepoChatStep === 0 ? `
+                                    <button onclick="setWakepoStep(1)" class="w-full py-2.5 px-4 rounded-xl bg-[#008069] hover:bg-[#065f4e] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                                        <span>1. Ketik & Kirim “sampurasun”</span>
+                                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                                ${wakepoChatStep === 1 ? `
+                                    <button onclick="setWakepoStep(2)" class="w-full py-2.5 px-4 rounded-xl bg-[#008069] hover:bg-[#065f4e] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                                        <span>2. Klik Tombol “Menu Utama”</span>
+                                        <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                                ${wakepoChatStep === 2 ? `
+                                    <div class="space-y-1.5">
+                                        <div class="text-[10px] font-bold text-slate-500 text-center">3. Pilih Menu Utama WAKEPO:</div>
+                                        <div class="flex flex-wrap gap-1.5 justify-center">
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Profil Sumedang</span>
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Layanan Publik</span>
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Explore</span>
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Berita</span>
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Edukasi</span>
+                                            <button onclick="setWakepoStep(3)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs animate-pulse">
+                                                Pilih: Pengaduan →
+                                            </button>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                                ${wakepoChatStep === 3 ? `
+                                    <div class="space-y-1.5">
+                                        <div class="text-[10px] font-bold text-slate-500 text-center">4. Pilih Submenu Pengaduan:</div>
+                                        <div class="flex flex-wrap gap-1.5 justify-center">
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Layanan Darurat</span>
+                                            <button onclick="setWakepoStep(4)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs animate-pulse">
+                                                Pilih: Verif Berita Hoax →
+                                            </button>
+                                            <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Pengaduan PJU</span>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                                ${wakepoChatStep === 4 ? `
+                                    <div class="text-center text-xs font-bold text-emerald-700 py-1">
+                                        ✅ Alur selesai! Kanal rujukan cek hoaks WAKEPO berhasil diakses.
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSlide6() {
+            const teamMembers = [
+                { role: "Ketua Kelompok", name: "Nur Eka Putri Adi Hidayat", icon: "crown" },
+                { role: "Sekretaris", name: "Yolanda Chintiana Nugraha", icon: "file-text" },
+                { role: "Bendahara", name: "Nindi Cyntia Maharani", icon: "wallet" },
+                { role: "Logistik", name: "M. Farel Edlyn", icon: "package" },
+                { role: "PDD (Publikasi, Dekorasi & Dokumentasi)", name: "Nurul Nisa Saripah", icon: "camera" }
+            ];
+
+            return `
+                <div class="page-transition px-5 py-6 space-y-5">
+                    <!-- Section Header -->
+                    <div class="space-y-1 pl-2">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-sky-100 text-azure-700">
+                            Bagian 5 • Profil & Kredit
+                        </span>
+                        <h2 class="font-display font-extrabold text-2xl text-marine-900">
+                            Tentang SARING
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            Mengenal latar belakang program edukasi literasi digital dan susunan tim penyusun produk PJBL.
+                        </p>
+                    </div>
+
+                    <!-- About SARING Overview Card -->
+                    <div class="rounded-3xl bg-gradient-to-br from-azure-600 to-marine-900 text-white p-5 space-y-3 shadow-lg">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-sky-100 text-[11px] font-bold">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Saring Sebelum Sharing</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl leading-snug">
+                            SARING: Sadar Informasi, Cerdas, dan Bijak
+                        </h3>
+                        <p class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                            <strong>SARING</strong> merupakan produk buku panduan digital interaktif yang dirancang untuk mengedukasi masyarakat agar mampu mengenali ciri-ciri berita bohong (hoaks), melakukan verifikasi informasi secara mandiri, serta memanfaatkan kanal resmi Pemerintah Kabupaten Sumedang yaitu <strong>WAKEPO</strong> sebagai sarana verifikasi informasi dan pelayanan publik yang terpercaya.
+                        </p>
+                    </div>
+
+                    <!-- Course & Academic Identity Card -->
+                    <div class="rounded-3xl bg-white border border-sky-200 p-4 sm:p-5 space-y-3 shadow-xs">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-marine-900 flex items-center gap-2">
+                            <i data-lucide="graduation-cap" class="w-5 h-5 text-azure-600"></i>
+                            <span>Identitas Mata Kuliah & Proyek</span>
+                        </h3>
+                        <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <div class="py-2 flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Mata Kuliah</span>
+                                <span class="font-display font-bold text-azure-700 text-right">Komunikasi Publik</span>
+                            </div>
+                            <div class="py-2 flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Jenis Luaran</span>
+                                <span class="font-semibold text-marine-900 text-right">Produk Project-Based Learning (PJBL)</span>
+                            </div>
+                            <div class="py-2 flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Lokus Layanan</span>
+                                <span class="font-semibold text-emerald-700 text-right">WAKEPO Pemkab Sumedang</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Members Card -->
+                    <div class="rounded-3xl bg-white border border-sky-200 p-4 sm:p-5 space-y-3 shadow-xs">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-marine-900 flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i>
+                            <span>Tim Penyusun Kelompok</span>
+                        </h3>
+                        <div class="space-y-2">
+                            ${teamMembers.map(member => `
+                                <div class="p-3 rounded-2xl bg-ice-50 border border-sky-100 flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-azure-600/10 text-azure-700 flex items-center justify-center shrink-0">
+                                        <i data-lucide="${member.icon}" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-azure-600 block">
+                                            ${member.role}
+                                        </span>
+                                        <span class="font-display font-bold text-xs sm:text-sm text-marine-900 block">
+                                            ${member.name}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Share & Back to Cover Actions -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="copyGuideSummary()" class="py-3 px-4 rounded-2xl bg-white hover:bg-ice-100 text-marine-900 border border-sky-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="share-2" class="w-4 h-4 text-azure-600"></i>
+                            <span>Salin Info Web</span>
+                        </button>
+                        <button onclick="goToSlide(0)" class="py-3 px-4 rounded-2xl bg-azure-600 hover:bg-azure-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Ke Sampul Awal</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // INTERACTIVE STATE HANDLERS
+        // =========================================================
+        function selectHoaxSign(idx) {
+            selectedHoaxSign = idx;
+            lastClickedSign = idx;
+            renderSlide();
+        }
+
+        function setInfoCategory(cat) {
+            activeInfoCategory = cat;
+            renderSlide();
+        }
+
+        function toggleSelfChecklist(idx) {
+            selfChecklist[idx] = !selfChecklist[idx];
+            renderSlide();
+        }
+
+        function submitCaseAnswer(caseId, choice) {
+            caseAnswers[caseId] = choice;
+            renderSlide();
+        }
+
+        function resetFactCases() {
+            caseAnswers = {};
+            renderSlide();
+        }
+
+        function toggleVideoLinkInput() {
+            showVideoUrlInput = !showVideoUrlInput;
+            renderSlide();
+        }
+
+        function setWakepoStep(step) {
+            wakepoChatStep = step;
+            renderSlide();
+        }
+
+        function resetWakepoSim() {
+            wakepoChatStep = 0;
+            renderSlide();
+        }
+
+        // =========================================================
+        // NAVIGATION ENGINE
+        // =========================================================
+        function goToSlide(index) {
+            if (index >= 0 && index < slidesInfo.length) {
+                currentSlide = index;
+                renderSlide();
+                const viewport = document.getElementById('slide-viewport');
+                if (viewport) viewport.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slidesInfo.length - 1) {
+                goToSlide(currentSlide + 1);
+            } else {
+                goToSlide(0);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+
+        function renderControls() {
+            // Badge & Progress Bar
+            document.getElementById('page-badge').textContent = `Hal ${currentSlide + 1} / ${slidesInfo.length}`;
+            const pct = ((currentSlide + 1) / slidesInfo.length) * 100;
+            document.getElementById('reading-progress').style.width = `${pct}%`;
+
+            // Pagination Dots
+            const dotsEl = document.getElementById('pagination-dots');
+            dotsEl.innerHTML = slidesInfo.map((_, idx) => `
+                <button 
+                    onclick="goToSlide(${idx})" 
+                    aria-label="Halaman ${idx + 1}"
+                    class="h-2 rounded-full transition-all ${currentSlide === idx ? 'w-6 bg-azure-600' : 'w-2 bg-sky-200 hover:bg-sky-400'}"
+                ></button>
+            `).join('');
+
+            // TOC List
+            const tocEl = document.getElementById('toc-list');
+            tocEl.innerHTML = slidesInfo.map((s, idx) => `
+                <button 
+                    onclick="goToSlide(${idx}); toggleTocDrawer();"
+                    class="w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all ${currentSlide === idx ? 'bg-ice-100 border-azure-500 text-marine-900 font-bold' : 'bg-white border-slate-100 hover:bg-ice-50 text-slate-700'}"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-xl ${currentSlide === idx ? 'bg-azure-600 text-white' : 'bg-slate-100 text-slate-600'} text-xs font-extrabold flex items-center justify-center">
+                            ${idx + 1}
+                        </span>
+                        <div>
+                            <div class="text-xs sm:text-sm">${s.title}</div>
+                            <div class="text-[10px] text-slate-400 font-normal">${s.subtitle}</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                </button>
+            `).join('');
+
+            // Prev / Next Buttons
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNextLabel = document.getElementById('btn-next-label');
+            btnPrev.disabled = currentSlide === 0;
+            btnNextLabel.textContent = currentSlide === slidesInfo.length - 1 ? "Sampul" : "Lanjut";
+        }
+
+        function renderSlide() {
+            const viewport = document.getElementById('slide-viewport');
+            switch (currentSlide) {
+                case 0: viewport.innerHTML = renderSlide1(); break;
+                case 1: viewport.innerHTML = renderSlide2(); break;
+                case 2: viewport.innerHTML = renderSlide3(); break;
+                case 3: viewport.innerHTML = renderSlide4(); break;
+                case 4: viewport.innerHTML = renderSlide5(); break;
+                case 5: viewport.innerHTML = renderSlide6(); break;
+            }
+            renderControls();
+            lucide.createIcons();
+        }
+
+        // Keyboard Arrow Support
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSlide();
+        });
+    </script>
+</body>
+</html>
+```
